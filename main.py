@@ -70,7 +70,7 @@ def main(argv: list[str] | None = None) -> None:
     else:
         ap.error("no terminal for the menu: pass --old_file, --new_file and --pak_dir")
 
-    print("\nScanning files ...", flush=True)  # decoding the saves takes a few seconds
+    print("\nComparing saves ...", flush=True)  # decoding the saves takes a few seconds
     out = run(old, new, pak_dir, a.output, language)
     print()
     print(overview(out.read_text(encoding="utf-8")))

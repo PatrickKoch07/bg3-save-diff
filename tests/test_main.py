@@ -119,8 +119,7 @@ def test_no_arguments_opens_the_menu_and_prints_the_overview(tmp_path, saves, ga
     monkeypatch.setattr(main.bg3_menu, "pick_session", lambda language=None: (old, new, game_data, "English"))
     main.main([])
     printed = capsys.readouterr().out
-    assert "Scanning files ..." in printed
-    assert printed.index("Scanning files ...") < printed.index("- **Area**")
+    assert printed.index("Comparing saves ...") < printed.index("- **Area**")
     assert "- **Area**: WLD_Main_A → WLD_Crash_C" in printed
     assert "## Detailed changes" not in printed
     assert "written to summary_old_new.md" in printed

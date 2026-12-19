@@ -103,6 +103,7 @@ def choose_save(title: str, saves: list[bg3_locate.Save], input_fn: Ask = input,
 
 def choose_saves(save_root: Path, input_fn: Ask = input, out: Out = print) -> tuple[Path, Path]:
     """Pick the adventure, then its older and newer save. Picked the wrong way round, they're swapped."""
+    out("Scanning files ...")  # every save folder is opened; slow on big folders and WSL's /mnt/c
     saves = bg3_locate.list_saves(save_root)
     if not saves:
         raise SystemExit(f"No saves found in {save_root}")

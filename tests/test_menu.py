@@ -167,6 +167,7 @@ def test_pick_session(tmp_path, monkeypatch):
     c = Console("2", "1")  # older: B; newer: C
     assert bg3_menu.pick_session(c.input, c.out) == (lsvs["B"], lsvs["C"], data, "English")
     assert f"Using save folder: {story}" in c.text
+    assert c.text.index(f"Using save folder: {story}") < c.text.index("Scanning files ...") < c.text.index("Pick the OLDER")
     assert f"Using game Data (.pak) folder: {data}" in c.text
     assert "Language: English" in c.text
 
