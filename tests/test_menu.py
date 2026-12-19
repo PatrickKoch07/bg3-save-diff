@@ -181,6 +181,28 @@ def test_pick_session_with_a_language_given_does_not_ask(tmp_path, monkeypatch):
     assert bg3_menu.pick_session(c.input, c.out, language="French")[3] == "French"
 
 
+# ---------------------------------------------------------------- aligned labels
+
+
+def test_columns_line_up_the_details():
+    assert bg3_menu.columns([("Short.lsv", "2026-01-01 10:00"), ("Much longer name.lsv", "2026-01-02 11:00")]) == [
+        "Short.lsv             (2026-01-01 10:00)",
+        "Much longer name.lsv  (2026-01-02 11:00)",
+    ]
+    assert bg3_menu.columns([]) == []
+
+
+def test_save_list_dates_start_in_the_same_column(tmp_path):
+    story = tmp_path / "Story"
+    save_folder(story, "Tav-1__Camp", "Camp", 1_000)
+    save_folder(story, "Tav-2__The Blighted Village", "The Blighted Village", 2_000)
+    c = Console("1")
+    bg3_menu.choose_save("Pick:", bg3_locate.list_saves(story), c.input, c.out)
+    rows = [line for line in c.lines if ".lsv" in line]
+    assert len(rows) == 2
+    assert len({row.index("(") for row in rows}) == 1
+
+
 # ---------------------------------------------------------------- language
 
 

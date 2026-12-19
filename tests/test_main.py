@@ -112,6 +112,26 @@ class FakeTerminal(io.StringIO):
         return True
 
 
+PREVIEW = "# What changed\n\n## Highlights\n- **Shadowheart** levelled up\n- `SHA_Quest` progressed"
+
+
+def test_print_markdown_is_plain_when_not_a_terminal():
+    out = io.StringIO()  # piped output, scripts, LLM agents
+    main.print_markdown(PREVIEW, out)
+    assert out.getvalue() == PREVIEW + "\n"
+
+
+def test_print_markdown_is_styled_in_a_terminal(monkeypatch):
+    monkeypatch.delenv("NO_COLOR", raising=False)  # either would turn Rich's colours off
+    monkeypatch.setenv("TERM", "xterm-256color")
+    out = FakeTerminal()
+    main.print_markdown(PREVIEW, out)
+    printed = out.getvalue()
+    assert "\x1b[" in printed  # terminal colour codes
+    assert "Shadowheart" in printed and "SHA_Quest" in printed
+    assert "**" not in printed and "`" not in printed  # Markdown marks are rendered, not shown
+
+
 def test_no_arguments_opens_the_menu_and_prints_the_overview(tmp_path, saves, game_data, monkeypatch, capsys):
     old, new = saves
     monkeypatch.chdir(tmp_path)

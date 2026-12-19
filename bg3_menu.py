@@ -27,6 +27,12 @@ def fmt_time(ts: float) -> str:
     return datetime.fromtimestamp(ts).strftime("%Y-%m-%d %H:%M")
 
 
+def columns(rows: list[tuple[str, str]]) -> list[str]:
+    """Labels "<name>  (<details>)" with the names padded so every "(" lines up."""
+    width = max((len(name) for name, _ in rows), default=0)
+    return [f"{name:<{width}}  ({details})" for name, details in rows]
+
+
 def ask_choice(title: str, labels: list[str], input_fn: Ask = input, out: Out = print) -> int:
     """Print a numbered list and return the 0-based index picked. q quits."""
     out(title)
@@ -63,15 +69,15 @@ def choose_folder(kind: str, found: list[Path], valid: Callable[[Path], bool],
     if len(found) == 1:
         out(f"\nUsing {kind} folder: {found[0]}  (updated {fmt_time(bg3_locate.last_modified(found[0]))})")
         return found[0]
-    labels = [f"{p}  (updated {fmt_time(bg3_locate.last_modified(p))})" for p in found]
+    labels = columns([(str(p), f"updated {fmt_time(bg3_locate.last_modified(p))}") for p in found])
     labels.append("Somewhere else (type a path)")
     i = ask_choice(f"\nFound {len(found)} {kind} folders. Which one should this session use?",
                    labels, input_fn, out)  # fmt: skip
     return found[i] if i < len(found) else ask_path(prompt, valid, input_fn, out)
 
 
-def _save_label(s: bg3_locate.Save) -> str:
-    return f"{s.lsv.name}  ({fmt_time(s.modified)})"
+def _save_labels(saves: list[bg3_locate.Save]) -> list[str]:
+    return columns([(s.lsv.name, fmt_time(s.modified)) for s in saves])
 
 
 def choose_campaign(saves: list[bg3_locate.Save], input_fn: Ask = input, out: Out = print) -> str:
@@ -84,21 +90,21 @@ def choose_campaign(saves: list[bg3_locate.Save], input_fn: Ask = input, out: Ou
     if len(names) == 1:
         out(f"\nAdventure: {names[0] or '(unnamed)'}")
         return names[0]
-    labels = [f"{n or '(unnamed)'}  ({len(campaigns[n])} saves, latest {fmt_time(campaigns[n][0].modified)})"
-              for n in names]  # fmt: skip
+    labels = columns([(n or "(unnamed)", f"{len(campaigns[n])} saves, latest {fmt_time(campaigns[n][0].modified)}")
+                      for n in names])  # fmt: skip
     return names[ask_choice("\nWhich adventure?", labels, input_fn, out)]
 
 
 def choose_save(title: str, saves: list[bg3_locate.Save], input_fn: Ask = input, out: Out = print) -> bg3_locate.Save:
     """Pick one save, newest first. Long lists show the newest SAVES_SHOWN plus "show all"."""
     shown = saves if len(saves) <= SAVES_SHOWN else saves[:SAVES_SHOWN]
-    labels = [_save_label(s) for s in shown]
+    labels = _save_labels(shown)
     if len(shown) < len(saves):
         labels.append(f"Show all {len(saves)} saves")
     i = ask_choice(title, labels, input_fn, out)
     if i < len(shown):
         return shown[i]
-    return saves[ask_choice(title, [_save_label(s) for s in saves], input_fn, out)]
+    return saves[ask_choice(title, _save_labels(saves), input_fn, out)]
 
 
 def choose_saves(save_root: Path, input_fn: Ask = input, out: Out = print) -> tuple[Path, Path]:

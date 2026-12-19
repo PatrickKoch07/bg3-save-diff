@@ -6,7 +6,7 @@ Usage:
     uv run main.py --old_file OLDER.lsv --new_file NEWER.lsv --pak_dir "<BG3 install>/Data" [--language English]
 
 The summary is written to summary_<older save>_<newer save>.md (or --output), and everything
-before the detailed changes is printed.
+before the detailed changes is printed (styled in a terminal, plain Markdown otherwise).
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ import argparse
 import re
 import sys
 from pathlib import Path
+from typing import TextIO
 
 import bg3_diff
 import bg3_menu
@@ -36,6 +37,19 @@ def default_output_name(old_file: str | Path, new_file: str | Path) -> str:
 def overview(md: str) -> str:
     """The part of a summary before the detailed changes."""
     return md.split(DETAILS_HEADING, 1)[0].rstrip()
+
+
+def print_markdown(md: str, file: TextIO | None = None) -> None:
+    """Print Markdown styled with Rich in a terminal. Anywhere else (piped, scripts, LLM agents)
+    print it as plain Markdown, which is easiest for them to read."""
+    file = file or sys.stdout
+    if not file.isatty():
+        print(md, file=file)
+        return
+    from rich.console import Console
+    from rich.markdown import Markdown
+
+    Console(file=file).print(Markdown(md, hyperlinks=True))
 
 
 def run(old_file: str, new_file: str, pak_dir: str, output: str | None = None,
@@ -73,7 +87,7 @@ def main(argv: list[str] | None = None) -> None:
     print("\nComparing saves ...", flush=True)  # decoding the saves takes a few seconds
     out = run(old, new, pak_dir, a.output, language)
     print()
-    print(overview(out.read_text(encoding="utf-8")))
+    print_markdown(overview(out.read_text(encoding="utf-8")))
     print(f"\nFull summary, including the detailed changes, written to {out}")
 
 

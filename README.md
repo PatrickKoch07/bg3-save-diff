@@ -132,7 +132,7 @@ text from the game files, and `bg3_summarize.summarize()` to turn the result int
 | File | What it does |
 |---|---|
 | `Start (Windows).bat`, `start.command`, `start.sh` | One-click launchers (Option 1): download uv into `.tools/` if needed, then `uv run main.py` |
-| `main.py` | Entry point: arguments or menu, output file name, printed overview |
+| `main.py` | Entry point: arguments or menu, output file name, printed overview (styled with [Rich](https://github.com/Textualize/rich) in a terminal, plain Markdown when piped) |
 | `bg3_menu.py` | The interactive menu (numbered lists, typed paths) |
 | `bg3_locate.py` | Finds save folders, saves, Steam libraries and game `Data` folders. No prompts |
 | `lspk.py` | Reads LSPK v18 packages (`.lsv` saves and `.pak` game files) |
