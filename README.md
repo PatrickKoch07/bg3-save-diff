@@ -2,6 +2,9 @@
 
 Compare two Baldur's Gate 3 saves and get a Markdown summary of what changed.
 
+!!! AI Disclaimer !!!
+This free tool was built, by AI, and only for the enjoyment and QoL of others.
+
 ## Setup
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/):
    ```
@@ -15,26 +18,22 @@ Compare two Baldur's Gate 3 saves and get a Markdown summary of what changed.
    uv sync
    ```
 
-## Entry point
-There is one entry point, `main.py`. Run it with no arguments for a menu:
+## Entry point/How to run for humans
+There is one entry point, `main.py`. Run it with no arguments in the project folder for a menu:
 ```
 uv run main.py
 ```
-It finds your save folders and game install, then asks you to pick:
-1. the save folder, if it found more than one (for example one per BG3 profile)
-2. the adventure, if the folder has saves from more than one. Save folders are named
+Steps to summary:
+1. [Conditional] Pick which save folder, if more than one found (for example one per BG3 profile)
+2. [Conditional] Pick which adventure, if the folder has saves from more than one. Save folders are named
    `<adventure>-<number>__<save name>`, and only saves from the same adventure are compared
-3. the older save, then the newer save (listed by save name, newest first)
-4. the game `Data` folder, if it found more than one install
-5. the language for quest, character and item text, if more than one is installed (English is listed first)
+3. Pick the older save, then pick the newer save (sorted by modified time)
+4. [Conditional] Pick the game's `Data` folder, if it found more than one BG3 install
+5. [Conditional] Pick the language to convert some IDs into quest, character and item text, if more than one is installed (English is defaulted)
 
-When several folders are found, each one is listed with its path and when it was last updated.
-If nothing is found, you can paste a path. Nothing is remembered between runs.
+A summary will then be printed out for you! The summary is also written to `summary_<older save name>_<newer save name>.md` in the current folder.
 
-The summary is written to `summary_<older save>_<newer save>.md` in the current folder.
-Everything before the detailed changes is also printed.
-
-### Without the menu (scripts, LLM agents)
+### Running without the selection menu (scripts, LLM agents)
 ```
 uv run main.py --old_file OLDER.lsv --new_file NEWER.lsv --pak_dir "<BG3 install>/Data"
 ```
@@ -66,8 +65,14 @@ This reads the `.pak` files directly in `Data` (only their file lists plus about
 another language is picked.
 
 The summary has two parts:
-- **Highlights**: party changes (joined/left, levels, XP, classes), quest steps, quest categories, new conversations, **story flags set or cleared** (per character, global and per item), items added to or removed from the world, and area, difficulty and game version.
-- **Detailed changes**: the generic structural diff, grouped by section. Flag records that only appear or disappear are hidden here, since Highlights › Story flags already lists the flags that changed.
+- **Highlights**:
+  - party changes (joined/left, levels, XP, classes)
+  - quest steps
+  - new conversations
+  - **story flags set or cleared** (per character, global and per item)
+  - items added to or removed from the world
+  - Game data such as area, difficulty and game version.
+- **Detailed changes**: All other changes detected, incase you (or whoever you show these results to) might know what they mean!
 
 ## How the code is laid out
 `main.py` gets the paths and language from the arguments or from `bg3_menu.pick_session()`. It then calls
@@ -121,4 +126,4 @@ Run them with `uv run pytest`. They build fake saves and a fake game Data folder
 - Item types shared by different items (every dagger is `WPN_Dagger`) keep their ID unless most of those items share one name.
 - "Item records added/gone" counts item entries in the saved world. It doesn't record who owns them. Something can drop off the list because it was used up, destroyed, or because an area's cache was reset.
 
-Format details follow Norbyte's LSLib (https://github.com/Norbyte/lslib).
+Format details follow Norbyte's LSLib (https://github.com/Norbyte/lslib). Many thanks to their efforts :)
