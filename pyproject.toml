@@ -1,0 +1,18 @@
+[project]
+name = "bg3savediff"
+version = "0.1.0"
+description = "AI generated project to diff BG3 save files so I know what happened"
+readme = "README.md"
+authors = [
+    { name = "Patrick", email = "patrick.koch07@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "lz4>=4.4.5",
+    "pytest>=9.2.0",
+    "zstandard>=0.26.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
