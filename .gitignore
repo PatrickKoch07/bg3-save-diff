@@ -9,6 +9,9 @@ wheels/
 # Virtual environments
 .venv
 
+# uv, Python and packages downloaded by the one-click launchers
+.tools/
+
 # Project generated files
 summary*.md
 bg3_names_cache.json

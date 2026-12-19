@@ -1,0 +1,5 @@
+# Launchers: Windows needs CRLF in .bat files, macOS/Linux need LF in shell scripts.
+# Applies to checkouts and to GitHub's "Download ZIP".
+*.bat     text eol=crlf
+*.sh      text eol=lf
+*.command text eol=lf
